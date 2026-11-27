@@ -10,13 +10,15 @@
 
 This repository holds first-party courses and plugins maintained by the Syntax team so the core `syntax` runtime stays clean and minimal.
 
-## What lives here
+## Extracted plugins (pending final package format)
 
-- **Official courses** packaged as self-contained Syntax course archives.
-- **Interactive engines** shared across courses.
-- **Workspace plugins** that extend the Syntax study environment.
-
-> Official plugins are currently being extracted out of [`syntax-platform/syntax`](https://github.com/syntax-platform/syntax) onto the rebuilt plugin architecture.
+| Directory | Contents |
+| :--- | :--- |
+| `plugins/analytic-geometry-mpm2d/` | Grade 10 Analytic Geometry (MPM2D) lessons, interactive graph engine, math parser, and graph verifier |
+| `plugins/thinking-in-code/` | Thinking in Code CS lessons and visual grid coding engine |
+| `plugins/pen-studio/` | Split-screen handwriting scratchpad (`tldraw`) |
+| `plugins/video-walkthroughs/` | Guided walkthrough video player (`@videojs/react`) and `manim-pipeline/` |
+| `plugins/formula-playbook/` | Searchable formula sheet and floating WinBox study windows |
 
 ## License
 
