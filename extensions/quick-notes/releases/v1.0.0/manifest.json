@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 2,
+  "id": "syntax.quick-notes",
+  "name": "Quick Notes",
+  "version": "1.0.0",
+  "syntaxApi": "^2.0.0",
+  "main": "main.js",
+  "sha256": "ae6eef5e84b536df8caa7ee226f70f61801ed5cbde15e127d363d3a60bc36794"
+}
