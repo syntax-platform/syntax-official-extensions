@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Badge,
+  Button,
   Card,
   CheckBar,
   ChoiceGroup,
@@ -29,6 +30,8 @@ function createBinaryBasicsScreen(context: NativeExtensionContext) {
     const [choiceSelected, setChoiceSelected] = useState<string[]>([])
     const [choiceEval, setChoiceEval] = useState<'idle' | 'correct' | 'incorrect'>('idle')
     const [completed, setCompleted] = useState(false)
+    const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+    const [saveError, setSaveError] = useState<string>()
 
     useEffect(() => {
       let alive = true
@@ -36,6 +39,7 @@ function createBinaryBasicsScreen(context: NativeExtensionContext) {
         if (!alive || context.signal.aborted) return
         if (raw && typeof raw === 'object' && !Array.isArray(raw) && raw.completed === true) {
           setCompleted(true)
+          setSaveStatus('saved')
         }
       }).catch(() => undefined)
       return () => { alive = false }
@@ -45,26 +49,43 @@ function createBinaryBasicsScreen(context: NativeExtensionContext) {
     const binaryText = bits.map(on => (on ? '1' : '0')).join('')
 
     async function completeCourse() {
-      setCompleted(true)
       setStep(2)
+      setSaveStatus('saving')
+      setSaveError(undefined)
       context.playSound('complete')
-      await context.saveData({ completed: true } as NativeData)
-      await context.reportProgress({
-        completed: 1,
-        total: 1,
-        label: '1 / 1 lesson complete',
-      })
+      try {
+        await context.saveData({ completed: true } as NativeData)
+        await context.reportProgress({
+          completed: 1,
+          total: 1,
+          label: '1 / 1 lesson complete',
+        })
+        if (context.signal.aborted) return
+        setCompleted(true)
+        setSaveStatus('saved')
+      } catch (err) {
+        if (context.signal.aborted) return
+        setSaveError(err instanceof Error ? err.message : String(err))
+        setSaveStatus('error')
+      }
     }
 
     if (step === 2) {
       return (
         <LessonShell>
+          {saveStatus === 'error' && saveError && (
+            <Card tone="secondary" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <span>Could not save lesson progress: {saveError}</span>
+              <Button variant="secondary" size="sm" onClick={() => void completeCourse()}>Retry save</Button>
+            </Card>
+          )}
           <CompletionCard
             title="Lesson Complete: Binary & Logic Basics"
             subtitle="You built a 4-bit binary number using place values and converted 1010 to decimal 10."
             stats={[
               { label: 'Subject', value: 'Computer Science' },
               { label: 'Progress', value: '1 / 1' },
+              { label: 'Status', value: saveStatus === 'saved' ? 'Saved' : saveStatus === 'error' ? 'Save failed' : 'Saving...' },
             ]}
             primaryLabel="Review lesson"
             onPrimary={() => {
@@ -127,16 +148,22 @@ function createBinaryBasicsScreen(context: NativeExtensionContext) {
                     ? 'Add the place values where a 1 appears: 8 and 2.'
                     : 'Choose the decimal value of 1010.'
               }
-              primaryLabel={choiceEval === 'correct' ? 'Finish lesson' : 'Check answer'}
-              primaryDisabled={choiceSelected.length === 0}
-              secondaryLabel={choiceEval === 'incorrect' ? 'Try again' : undefined}
-              onSecondary={choiceEval === 'incorrect' ? () => {
-                setChoiceEval('idle')
-                setChoiceSelected([])
-              } : undefined}
+              primaryLabel={
+                choiceEval === 'correct'
+                  ? 'Finish lesson'
+                  : choiceEval === 'incorrect'
+                    ? 'Try again'
+                    : 'Check answer'
+              }
+              primaryDisabled={choiceEval === 'idle' && choiceSelected.length === 0}
               onPrimary={() => {
                 if (choiceEval === 'correct') {
                   void completeCourse()
+                  return
+                }
+                if (choiceEval === 'incorrect') {
+                  setChoiceEval('idle')
+                  setChoiceSelected([])
                   return
                 }
                 if (choiceSelected[0] === 'b') {

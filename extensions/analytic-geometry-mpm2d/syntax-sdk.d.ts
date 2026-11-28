@@ -6,27 +6,27 @@ declare module '@syntax/api' {
 }
 
 declare module '@syntax/ui' {
-  import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
+  import type { ButtonHTMLAttributes, HTMLAttributes, ReactElement, ReactNode, RefAttributes } from 'react'
 
   export const SYNTAX_UI_VERSION: string
 
-  export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, RefAttributes<HTMLButtonElement> {
     variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
     size?: 'sm' | 'md'
     fullWidth?: boolean
   }
-  export function Button(props: ButtonProps): JSX.Element
+  export function Button(props: ButtonProps): ReactElement
 
   export interface CardProps extends HTMLAttributes<HTMLDivElement> {
     padding?: 'sm' | 'md' | 'lg'
     tone?: 'surface' | 'secondary'
   }
-  export function Card(props: CardProps): JSX.Element
+  export function Card(props: CardProps): ReactElement
 
   export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
     tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'danger'
   }
-  export function Badge(props: BadgeProps): JSX.Element
+  export function Badge(props: BadgeProps): ReactElement
 
   export interface ProgressBarProps {
     value: number
@@ -34,7 +34,7 @@ declare module '@syntax/ui' {
     label?: string
     showCount?: boolean
   }
-  export function ProgressBar(props: ProgressBarProps): JSX.Element
+  export function ProgressBar(props: ProgressBarProps): ReactElement
 
   export function Segmented<T extends string>(props: {
     label: string
@@ -43,7 +43,7 @@ declare module '@syntax/ui' {
     onChange: (value: T) => void
     disabled?: boolean
     loading?: boolean
-  }): JSX.Element
+  }): ReactElement
 
   export function Toggle(props: {
     label: string
@@ -51,14 +51,14 @@ declare module '@syntax/ui' {
     onChange: (value: boolean) => void
     disabled?: boolean
     loading?: boolean
-  }): JSX.Element
+  }): ReactElement
 
   export type SemaState = 'idle' | 'speaking' | 'guiding' | 'nodding' | 'bobbing' | 'nudge' | 'celebrate' | 'focus' | 'spinner'
   export function Sema(props: {
     state?: SemaState
     size?: number
     className?: string
-  }): JSX.Element
+  }): ReactElement
 
   export interface LessonHeaderProps {
     title: string
@@ -69,7 +69,7 @@ declare module '@syntax/ui' {
     backLabel?: string
     rightSlot?: ReactNode
   }
-  export function LessonHeader(props: LessonHeaderProps): JSX.Element
+  export function LessonHeader(props: LessonHeaderProps): ReactElement
 
   export interface LessonShellProps {
     header?: ReactNode
@@ -77,7 +77,7 @@ declare module '@syntax/ui' {
     children: ReactNode
     maxWidth?: number
   }
-  export function LessonShell(props: LessonShellProps): JSX.Element
+  export function LessonShell(props: LessonShellProps): ReactElement
 
   export interface ChoiceOption {
     id: string
@@ -94,7 +94,7 @@ declare module '@syntax/ui' {
     label?: string
     onToggle: (id: string) => void
   }
-  export function ChoiceGroup(props: ChoiceGroupProps): JSX.Element
+  export function ChoiceGroup(props: ChoiceGroupProps): ReactElement
 
   export interface WorkedStepItem {
     heading: ReactNode
@@ -108,7 +108,7 @@ declare module '@syntax/ui' {
     onStepChange?: (index: number) => void
     onAllRevealed?: () => void
   }
-  export function WorkedSteps(props: WorkedStepsProps): JSX.Element
+  export function WorkedSteps(props: WorkedStepsProps): ReactElement
 
   export interface CheckBarProps {
     status?: 'idle' | 'correct' | 'incorrect' | 'info'
@@ -121,7 +121,7 @@ declare module '@syntax/ui' {
     onSecondary?: () => void
     semaState?: SemaState
   }
-  export function CheckBar(props: CheckBarProps): JSX.Element
+  export function CheckBar(props: CheckBarProps): ReactElement
 
   export interface CompletionCardProps {
     title: string
@@ -132,5 +132,5 @@ declare module '@syntax/ui' {
     secondaryLabel?: string
     onSecondary?: () => void
   }
-  export function CompletionCard(props: CompletionCardProps): JSX.Element
+  export function CompletionCard(props: CompletionCardProps): ReactElement
 }
