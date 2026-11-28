@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 2,
+  "id": "syntax.authoring-tool",
+  "name": "Starter Tool",
+  "version": "1.1.0",
+  "syntaxApi": "^2.0.0",
+  "main": "main.js",
+  "sha256": "c00ae3152b46c596ff323909aa986f94cd112745acfe29f8532d245ed652d0d6"
+}

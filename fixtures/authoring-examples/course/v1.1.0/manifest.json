@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 2,
+  "id": "syntax.authoring-course",
+  "name": "Growing Patterns",
+  "version": "1.1.0",
+  "syntaxApi": "^2.0.0",
+  "main": "main.js",
+  "sha256": "08082a6450bd370ab85ea9ed7fb850392815af58cc37820402495326ad2a48ef"
+}
