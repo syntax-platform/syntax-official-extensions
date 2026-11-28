@@ -6,6 +6,8 @@ interface SavedNotes {
   updatedAt?: string
 }
 
+type NotePhase = 'loading' | 'load-error' | 'ready' | 'saving' | 'saved' | 'save-error'
+
 function readSavedText(raw: NativeData | undefined): { text: string; updatedAt?: string } {
   if (raw && typeof raw === 'object' && !Array.isArray(raw) && typeof raw.text === 'string') {
     return {
@@ -23,13 +25,33 @@ function formatError(error: unknown): string {
 function createQuickNotesScreen(context: NativeExtensionContext) {
   return function QuickNotesScreen() {
     const [text, setText] = useState('')
-    const [phase, setPhase] = useState<'loading' | 'ready' | 'saving' | 'saved' | 'error'>('loading')
+    const [phase, setPhase] = useState<NotePhase>('loading')
     const [errorMessage, setErrorMessage] = useState<string>()
     const [updatedAt, setUpdatedAt] = useState<string>()
     const timerRef = useRef<number | undefined>()
     const dirtyRef = useRef(false)
     const latestTextRef = useRef('')
     const seqRef = useRef(0)
+
+    const loadNotes = useCallback(async () => {
+      if (context.signal.aborted) return
+      setPhase('loading')
+      setErrorMessage(undefined)
+      try {
+        const raw = await context.loadData()
+        if (context.signal.aborted) return
+        const loaded = readSavedText(raw)
+        latestTextRef.current = loaded.text
+        dirtyRef.current = false
+        setText(loaded.text)
+        setUpdatedAt(loaded.updatedAt)
+        setPhase(loaded.updatedAt ? 'saved' : 'ready')
+      } catch (error) {
+        if (context.signal.aborted) return
+        setErrorMessage(formatError(error))
+        setPhase('load-error')
+      }
+    }, [])
 
     const persist = useCallback(async (nextText: string) => {
       if (context.signal.aborted) return
@@ -40,36 +62,37 @@ function createQuickNotesScreen(context: NativeExtensionContext) {
       const payload: SavedNotes = { text: nextText, updatedAt: now }
       try {
         await context.saveData(payload as unknown as NativeData)
-        if (seq !== seqRef.current || context.signal.aborted) return
+        if (seq !== seqRef.current || nextText !== latestTextRef.current || context.signal.aborted) return
         dirtyRef.current = false
         setUpdatedAt(now)
         setPhase('saved')
       } catch (error) {
         if (seq !== seqRef.current || context.signal.aborted) return
         setErrorMessage(formatError(error))
-        setPhase('error')
+        setPhase('save-error')
       }
     }, [])
 
+    const flushPending = useCallback(() => {
+      if (timerRef.current !== undefined) {
+        window.clearTimeout(timerRef.current)
+        timerRef.current = undefined
+      }
+      if (dirtyRef.current && !context.signal.aborted) {
+        void persist(latestTextRef.current)
+      }
+    }, [persist])
+
     useEffect(() => {
-      let active = true
-      setPhase('loading')
-      void context.loadData()
-        .then(raw => {
-          if (!active || context.signal.aborted) return
-          const loaded = readSavedText(raw)
-          latestTextRef.current = loaded.text
-          setText(loaded.text)
-          setUpdatedAt(loaded.updatedAt)
-          setPhase(loaded.updatedAt ? 'saved' : 'ready')
-        })
-        .catch(error => {
-          if (!active || context.signal.aborted) return
-          setErrorMessage(`Could not load saved notes: ${formatError(error)}`)
-          setPhase('error')
-        })
+      void loadNotes()
+      const onVisibilityChange = () => {
+        if (document.visibilityState === 'hidden') flushPending()
+      }
+      window.addEventListener('pagehide', flushPending)
+      document.addEventListener('visibilitychange', onVisibilityChange)
       return () => {
-        active = false
+        window.removeEventListener('pagehide', flushPending)
+        document.removeEventListener('visibilitychange', onVisibilityChange)
         if (timerRef.current !== undefined) {
           window.clearTimeout(timerRef.current)
           timerRef.current = undefined
@@ -81,9 +104,10 @@ function createQuickNotesScreen(context: NativeExtensionContext) {
           }).catch(() => undefined)
         }
       }
-    }, [])
+    }, [loadNotes, flushPending])
 
     function handleChange(nextText: string) {
+      seqRef.current += 1
       setText(nextText)
       latestTextRef.current = nextText
       dirtyRef.current = true
@@ -98,27 +122,20 @@ function createQuickNotesScreen(context: NativeExtensionContext) {
       }, 250)
     }
 
-    function handleBlur() {
-      if (timerRef.current !== undefined) {
-        window.clearTimeout(timerRef.current)
-        timerRef.current = undefined
-      }
-      if (dirtyRef.current) {
-        void persist(latestTextRef.current)
-      }
-    }
-
     const statusLabel = phase === 'loading'
       ? 'Loading notes...'
-      : phase === 'saving'
-        ? 'Saving...'
-        : phase === 'saved'
-          ? 'Saved'
-          : phase === 'error'
-            ? 'Save failed'
-            : 'Ready'
+      : phase === 'load-error'
+        ? 'Could not load'
+        : phase === 'saving'
+          ? 'Saving...'
+          : phase === 'saved'
+            ? 'Saved'
+            : phase === 'save-error'
+              ? 'Save failed'
+              : 'Ready'
 
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0
+    const isError = phase === 'load-error' || phase === 'save-error'
 
     return (
       <section
@@ -154,7 +171,7 @@ function createQuickNotesScreen(context: NativeExtensionContext) {
             style={{
               fontSize: '13px',
               fontWeight: 600,
-              color: phase === 'error' ? '#dc2626' : 'var(--muted)',
+              color: isError ? 'color-mix(in srgb, #ef4444 75%, var(--text))' : 'var(--muted)',
             }}
           >
             {statusLabel}
@@ -162,7 +179,7 @@ function createQuickNotesScreen(context: NativeExtensionContext) {
           </div>
         </header>
 
-        {errorMessage && (
+        {phase === 'load-error' && errorMessage && (
           <div
             role="alert"
             style={{
@@ -173,8 +190,35 @@ function createQuickNotesScreen(context: NativeExtensionContext) {
               flexWrap: 'wrap',
               padding: '12px 14px',
               borderRadius: '12px',
-              border: '1px solid rgba(220, 38, 38, 0.35)',
-              background: 'rgba(220, 38, 38, 0.08)',
+              border: '1px solid rgba(239, 68, 68, 0.4)',
+              background: 'rgba(239, 68, 68, 0.1)',
+              fontSize: '13.5px',
+            }}
+          >
+            <span>Could not load your saved notes: {errorMessage}</span>
+            <button
+              type="button"
+              className="sx-btn-secondary sx-btn-sm"
+              onClick={() => void loadNotes()}
+            >
+              Retry load
+            </button>
+          </div>
+        )}
+
+        {phase === 'save-error' && errorMessage && (
+          <div
+            role="alert"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              flexWrap: 'wrap',
+              padding: '12px 14px',
+              borderRadius: '12px',
+              border: '1px solid rgba(239, 68, 68, 0.4)',
+              background: 'rgba(239, 68, 68, 0.1)',
               fontSize: '13.5px',
             }}
           >
@@ -193,9 +237,9 @@ function createQuickNotesScreen(context: NativeExtensionContext) {
           aria-label="Quick Notes scratchpad"
           placeholder="Write your notes here..."
           value={text}
-          disabled={phase === 'loading'}
+          disabled={phase === 'loading' || phase === 'load-error'}
           onChange={event => handleChange(event.target.value)}
-          onBlur={handleBlur}
+          onBlur={flushPending}
           rows={14}
           style={{
             width: '100%',
