@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 2,
+  "id": "syntax.mpm2d-analytic-geometry",
+  "name": "Analytic Geometry (MPM2D)",
+  "version": "1.1.0",
+  "syntaxApi": "^2.0.0",
+  "main": "main.js",
+  "sha256": "220336d91714b4c75a179de2f2808a39fa02f051a656ae986d8da4f88c1b4e75"
+}
