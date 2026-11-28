@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 2,
+  "id": "syntax.binary-basics",
+  "name": "Binary & Logic Basics",
+  "version": "1.0.1",
+  "syntaxApi": "^2.0.0",
+  "main": "main.js",
+  "sha256": "002dc701e629480abeb9de0b304fac1fb4ffded6f2070d0f2e543553a2237141"
+}

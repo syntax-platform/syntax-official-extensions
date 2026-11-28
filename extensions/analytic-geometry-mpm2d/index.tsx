@@ -57,6 +57,8 @@ function createMpm2dLessonScreen(context: NativeExtensionContext) {
     const [step3Selected, setStep3Selected] = useState<string[]>([])
     const [step3Eval, setStep3Eval] = useState<'idle' | 'correct' | 'incorrect'>('idle')
     const [completed, setCompleted] = useState(false)
+    const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+    const [saveError, setSaveError] = useState<string>()
     const [attempts, setAttempts] = useState(0)
 
     useEffect(() => {
@@ -66,25 +68,36 @@ function createMpm2dLessonScreen(context: NativeExtensionContext) {
         const saved = readCourseState(raw)
         if (saved.completedLessons.includes('u2-l1-slopes')) {
           setCompleted(true)
+          setSaveStatus('saved')
         }
       }).catch(() => undefined)
       return () => { alive = false }
     }, [])
 
     async function markLessonComplete() {
-      setCompleted(true)
       setStep(3)
+      setSaveStatus('saving')
+      setSaveError(undefined)
       context.playSound('complete')
       const nextState: SavedCourseState = {
         completedLessons: ['u2-l1-slopes'],
         lastStep: 3,
       }
-      await context.saveData(nextState as unknown as NativeData)
-      await context.reportProgress({
-        completed: 1,
-        total: 1,
-        label: '1 / 1 lesson complete',
-      })
+      try {
+        await context.saveData(nextState as unknown as NativeData)
+        await context.reportProgress({
+          completed: 1,
+          total: 1,
+          label: '1 / 1 lesson complete',
+        })
+        if (context.signal.aborted) return
+        setCompleted(true)
+        setSaveStatus('saved')
+      } catch (err) {
+        if (context.signal.aborted) return
+        setSaveError(err instanceof Error ? err.message : String(err))
+        setSaveStatus('error')
+      }
     }
 
     function restartLesson() {
@@ -101,13 +114,19 @@ function createMpm2dLessonScreen(context: NativeExtensionContext) {
     if (step === 3) {
       return (
         <LessonShell>
+          {saveStatus === 'error' && saveError && (
+            <Card tone="secondary" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <span>Could not save lesson progress: {saveError}</span>
+              <Button variant="secondary" size="sm" onClick={() => void markLessonComplete()}>Retry save</Button>
+            </Card>
+          )}
           <CompletionCard
             title="Lesson 1 Complete: Slopes & Perpendicular Lines"
             subtitle="You verified how perpendicular lines flip the slope fraction and switch the sign, and solved for a perpendicular line through P(6, 1)."
             stats={[
               { label: 'Lesson', value: '1 / 1' },
               { label: 'Checks', value: `${Math.max(2, attempts)} tries` },
-              { label: 'Status', value: 'Saved' },
+              { label: 'Status', value: saveStatus === 'saved' ? 'Saved' : saveStatus === 'error' ? 'Save failed' : 'Saving...' },
             ]}
             primaryLabel="Practice again"
             onPrimary={restartLesson}
@@ -164,17 +183,23 @@ function createMpm2dLessonScreen(context: NativeExtensionContext) {
                     : 'Choose the perpendicular slope, then press Check.'
               }
               hint={step2Eval === 'incorrect' ? step2Hint : undefined}
-              primaryLabel={step2Eval === 'correct' ? 'Continue to worked example' : 'Check answer'}
-              primaryDisabled={step2Selected.length === 0}
-              secondaryLabel={step2Eval === 'incorrect' ? 'Try again' : undefined}
-              onSecondary={step2Eval === 'incorrect' ? () => {
-                setStep2Eval('idle')
-                setStep2Selected([])
-              } : undefined}
+              primaryLabel={
+                step2Eval === 'correct'
+                  ? 'Continue to worked example'
+                  : step2Eval === 'incorrect'
+                    ? 'Try again'
+                    : 'Check answer'
+              }
+              primaryDisabled={step2Eval === 'idle' && step2Selected.length === 0}
               onPrimary={() => {
                 if (step2Eval === 'correct') {
                   context.playSound('click')
                   setStep(2)
+                  return
+                }
+                if (step2Eval === 'incorrect') {
+                  setStep2Eval('idle')
+                  setStep2Selected([])
                   return
                 }
                 setAttempts(a => a + 1)
@@ -198,16 +223,22 @@ function createMpm2dLessonScreen(context: NativeExtensionContext) {
                     : 'Reveal the worked steps if helpful, then select the final equation.'
               }
               hint={step3Eval === 'incorrect' ? step3Hint : undefined}
-              primaryLabel={step3Eval === 'correct' ? 'Finish lesson' : 'Check answer'}
-              primaryDisabled={step3Selected.length === 0}
-              secondaryLabel={step3Eval === 'incorrect' ? 'Try again' : undefined}
-              onSecondary={step3Eval === 'incorrect' ? () => {
-                setStep3Eval('idle')
-                setStep3Selected([])
-              } : undefined}
+              primaryLabel={
+                step3Eval === 'correct'
+                  ? 'Finish lesson'
+                  : step3Eval === 'incorrect'
+                    ? 'Try again'
+                    : 'Check answer'
+              }
+              primaryDisabled={step3Eval === 'idle' && step3Selected.length === 0}
               onPrimary={() => {
                 if (step3Eval === 'correct') {
                   void markLessonComplete()
+                  return
+                }
+                if (step3Eval === 'incorrect') {
+                  setStep3Eval('idle')
+                  setStep3Selected([])
                   return
                 }
                 setAttempts(a => a + 1)

@@ -35,10 +35,10 @@ const LIGHT_PALETTE = {
   grid: '#e5e5e5',
   axis: '#262626',
   tick: '#404040',
-  blue: '#2563eb',
-  teal: '#0d9488',
-  amber: '#d97706',
-  green: '#16a34a',
+  blue: '#1d4ed8',
+  teal: '#0f766e',
+  amber: '#b45309',
+  green: '#15803d',
 }
 
 const DARK_PALETTE = {
@@ -99,8 +99,16 @@ export function CoordinateGraph({
   const size = 340
   const pad = 34
   const plot = size - pad * 2
-  const toX = (x: number) => pad + ((x - xMin) / (xMax - xMin)) * plot
-  const toY = (y: number) => pad + ((yMax - y) / (yMax - yMin)) * plot
+  const spanX = Math.max(1, xMax - xMin)
+  const spanY = Math.max(1, yMax - yMin)
+  // Equal pixels-per-unit scale preserves exact 90-degree perpendicular geometry.
+  const unitPx = plot / Math.max(spanX, spanY)
+  const plotW = spanX * unitPx
+  const plotH = spanY * unitPx
+  const offsetX = pad + (plot - plotW) / 2
+  const offsetY = pad + (plot - plotH) / 2
+  const toX = (x: number) => offsetX + (x - xMin) * unitPx
+  const toY = (y: number) => offsetY + (yMax - y) * unitPx
 
   const xTicks: number[] = []
   for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x += 1) {
@@ -146,9 +154,9 @@ export function CoordinateGraph({
             <line
               key={`gx-${x}`}
               x1={toX(x)}
-              y1={pad}
+              y1={offsetY}
               x2={toX(x)}
-              y2={size - pad}
+              y2={offsetY + plotH}
               stroke={palette.grid}
               strokeWidth={1}
             />
@@ -156,9 +164,9 @@ export function CoordinateGraph({
           {yTicks.map(y => (
             <line
               key={`gy-${y}`}
-              x1={pad}
+              x1={offsetX}
               y1={toY(y)}
-              x2={size - pad}
+              x2={offsetX + plotW}
               y2={toY(y)}
               stroke={palette.grid}
               strokeWidth={1}
@@ -169,9 +177,9 @@ export function CoordinateGraph({
         {/* Axes */}
         <g data-graph-layer="axes">
           <line
-            x1={pad}
+            x1={offsetX}
             y1={axisY}
-            x2={size - pad + 6}
+            x2={offsetX + plotW + 6}
             y2={axisY}
             stroke={palette.axis}
             strokeWidth={1.75}
@@ -179,15 +187,15 @@ export function CoordinateGraph({
           />
           <line
             x1={axisX}
-            y1={size - pad}
+            y1={offsetY + plotH}
             x2={axisX}
-            y2={pad - 6}
+            y2={offsetY - 6}
             stroke={palette.axis}
             strokeWidth={1.75}
             data-graph-axis="y"
           />
-          <text x={size - pad + 12} y={axisY + 4} fill={palette.axis} fontSize={12} fontWeight={700}>x</text>
-          <text x={axisX - 4} y={pad - 12} fill={palette.axis} fontSize={12} fontWeight={700}>y</text>
+          <text x={offsetX + plotW + 12} y={axisY + 4} fill={palette.axis} fontSize={12} fontWeight={700}>x</text>
+          <text x={axisX - 4} y={offsetY - 12} fill={palette.axis} fontSize={12} fontWeight={700}>y</text>
           {xTicks.filter(x => x % labelEvery === 0).map(x => (
             <text
               key={`tx-${x}`}
@@ -245,13 +253,14 @@ export function CoordinateGraph({
             if (!seg) return null
             const stroke = palette[line.color]
             return (
-              <g key={i} opacity={line.dim ? 0.35 : 1}>
+              <g key={i}>
                 <line
                   x1={toX(seg[0][0])}
                   y1={toY(seg[0][1])}
                   x2={toX(seg[1][0])}
                   y2={toY(seg[1][1])}
                   stroke={stroke}
+                  strokeOpacity={line.dim ? 0.55 : 1}
                   strokeWidth={line.dim ? 1.8 : 2.6}
                   strokeDasharray={line.dashed ? '6 5' : undefined}
                   strokeLinecap="round"
@@ -259,10 +268,11 @@ export function CoordinateGraph({
                 />
                 {line.label && (
                   <text
-                    x={Math.min(size - pad - 4, Math.max(pad + 4, toX(seg[1][0]) - 6))}
-                    y={Math.min(size - pad - 8, Math.max(pad + 14, toY(seg[1][1]) - 8))}
+                    x={Math.min(offsetX + plotW - 4, Math.max(offsetX + 4, toX(seg[1][0]) - 6))}
+                    y={Math.min(offsetY + plotH - 8, Math.max(offsetY + 14, toY(seg[1][1]) - 8))}
                     textAnchor="end"
                     fill={stroke}
+                    fillOpacity={line.dim ? 0.85 : 1}
                     fontSize={11.5}
                     fontWeight={700}
                   >
