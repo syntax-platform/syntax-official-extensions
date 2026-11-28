@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 2,
+  "id": "example.native-fixture",
+  "name": "Native fixture",
+  "version": "1.0.0",
+  "syntaxApi": "^2.0.0",
+  "main": "main.js",
+  "sha256": "b9710bcf205b5a500c12cbf0b0fd1365abc5fd87c210abfdb4b47973031edfda"
+}
