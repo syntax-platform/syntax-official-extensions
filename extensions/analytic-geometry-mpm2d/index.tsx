@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useCourseTools } from '@syntax/api'
 import {
   Badge,
   Button,
@@ -13,6 +14,9 @@ import {
 } from '@syntax/ui'
 import type { NativeData, NativeExtension, NativeExtensionContext } from './syntax-api'
 import { CoordinateGraph } from './CoordinateGraph'
+
+const COURSE_ID = 'syntax.mpm2d-analytic-geometry'
+const FORMULA_PLAYBOOK_URL = 'https://raw.githubusercontent.com/syntax-platform/syntax-official-extensions/b95da21145bc80361597001b1f480606067e9bea/extensions/formula-playbook/releases/v1.0.0/manifest.json'
 
 interface SavedCourseState {
   completedLessons: string[]
@@ -60,6 +64,15 @@ function createMpm2dLessonScreen(context: NativeExtensionContext) {
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
     const [saveError, setSaveError] = useState<string>()
     const [attempts, setAttempts] = useState(0)
+    const courseTools = useCourseTools(COURSE_ID)
+    const [openToolKey, setOpenToolKey] = useState<string | null>(null)
+    const activeTool = courseTools.find(t => `${t.ownerId}:${t.id}` === openToolKey)
+
+    useEffect(() => {
+      if (openToolKey && !activeTool) {
+        setOpenToolKey(null)
+      }
+    }, [openToolKey, activeTool])
 
     useEffect(() => {
       let alive = true
@@ -157,7 +170,26 @@ function createMpm2dLessonScreen(context: NativeExtensionContext) {
             subtitle="MPM2D Analytic Geometry · Unit 2, Lesson 1"
             stepIndex={step}
             stepCount={3}
-            rightSlot={completed ? <Badge tone="success">Completed</Badge> : undefined}
+            rightSlot={
+              <>
+                {courseTools.map(tool => {
+                  const key = `${tool.ownerId}:${tool.id}`
+                  const isOpen = openToolKey === key
+                  return (
+                    <Button
+                      key={key}
+                      variant={isOpen ? 'primary' : 'secondary'}
+                      size="sm"
+                      data-course-tool-trigger={tool.ownerId}
+                      onClick={() => setOpenToolKey(isOpen ? null : key)}
+                    >
+                      {tool.buttonLabel}
+                    </Button>
+                  )
+                })}
+                {completed && <Badge tone="success">Completed</Badge>}
+              </>
+            }
           />
         }
         footer={
@@ -254,9 +286,13 @@ function createMpm2dLessonScreen(context: NativeExtensionContext) {
           )
         }
       >
+        {activeTool && (
+          <activeTool.component courseId={COURSE_ID} onClose={() => setOpenToolKey(null)} />
+        )}
+
         {step === 0 && (
           <Card style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <p style={{ fontSize: '16px', margin: 0 }}>
+            <p className="mpm2d-callout" style={{ fontSize: '16px', margin: 0 }}>
               Explore how a <strong>perpendicular line (90 degrees)</strong> always flips the slope fraction and switches its sign.
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -408,12 +444,41 @@ function createMpm2dLessonScreen(context: NativeExtensionContext) {
   }
 }
 
-export const activate: NativeExtension['activate'] = context => {
+export const activate: NativeExtension['activate'] = async context => {
+  await context.registerEmbedded({
+    id: 'slope-graph-engine',
+    title: 'Interactive Slope Graph Engine',
+    setup: () => {
+      if (typeof document !== 'undefined') {
+        document.documentElement.dataset.mpm2dEmbedded = '1.1.0'
+      }
+      return () => {
+        if (typeof document !== 'undefined') {
+          delete document.documentElement.dataset.mpm2dEmbedded
+        }
+      }
+    },
+  })
+
+  context.registerStyles({
+    id: 'mpm2d-course-styles',
+    scope: 'scoped',
+    css: '.mpm2d-callout { border-left: 3px solid #1d4ed8; padding-left: 12px; }',
+  })
+
   context.registerScreen({
     id: 'lesson-1',
     title: 'Analytic Geometry (MPM2D)',
     kind: 'course',
     subtitle: 'Unit 2, Lesson 1 · Slopes & Perpendicular Lines',
+    recommendedTools: [
+      {
+        id: 'syntax.formula-playbook',
+        name: 'Formula Playbook',
+        description: 'Quick slope, midpoint, distance, and perpendicular formula sheet inside MPM2D lessons.',
+        manifestUrl: FORMULA_PLAYBOOK_URL,
+      },
+    ],
     component: createMpm2dLessonScreen(context),
   })
   context.registerCommand({
