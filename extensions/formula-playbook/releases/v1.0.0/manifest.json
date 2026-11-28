@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 2,
+  "id": "syntax.formula-playbook",
+  "name": "Formula Playbook",
+  "version": "1.0.0",
+  "syntaxApi": "^2.0.0",
+  "main": "main.js",
+  "sha256": "4ceb76b5fda02dcfe3860131572fa4c25b185ced358b3bb89b6c30aec0495429"
+}

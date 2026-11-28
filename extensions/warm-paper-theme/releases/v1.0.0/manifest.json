@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 2,
+  "id": "syntax.warm-paper-theme",
+  "name": "Warm Paper Theme",
+  "version": "1.0.0",
+  "syntaxApi": "^2.0.0",
+  "main": "main.js",
+  "sha256": "1eb5d9c33aad740295fef153e82651734fb3197e9c132997c77d06f275268601"
+}
