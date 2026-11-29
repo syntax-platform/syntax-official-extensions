@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 3,
+  "id": "syntax.analytic-geometry-mpm2d",
+  "name": "Analytic Geometry",
+  "description": "MPM2D Unit 2. Explore slopes, midpoints, circles, and proofs with interactive graphs and worked examples.",
+  "version": "3.0.0",
+  "kind": "course",
+  "syntaxApi": "^3.0.0"
+}

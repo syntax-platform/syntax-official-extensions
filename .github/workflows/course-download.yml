@@ -1,0 +1,40 @@
+name: Deploy the Analytic Geometry download
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published Analytic Geometry release tag
+        default: analytic-geometry-mpm2d-v3.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: course-download
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download the published course archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COURSE_TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$COURSE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern analytic-geometry-mpm2d.syntax --dir site/downloads
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -1,9 +1,6 @@
 import { useState } from 'react'
-import { BrilliantGraph } from '../graph'
-import type { DraggablePointSpec } from '../graph'
-import type { GeoScene } from '../types'
+import { BrilliantGraph, Frac, type DraggablePointSpec, type GeoScene } from '@syntax/ui/math'
 import type { ExplorationKind } from '../pageTypes'
-import { Frac } from '../components/MathText'
 
 type SoundFn = (cue: 'drag-started' | 'drag-released' | 'grid-snap') => void
 

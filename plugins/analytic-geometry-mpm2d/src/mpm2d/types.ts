@@ -1,4 +1,4 @@
-import type { StepAnswerSpec } from './mathParser'
+import type { StepAnswerSpec } from '@syntax/ui/math'
 
 export type GeoColor = 'blue' | 'teal' | 'amber' | 'violet' | 'green' | 'red' | 'muted' | 'ink'
 
