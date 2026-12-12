@@ -10,10 +10,10 @@
 
 <p align="center">First-party courses, tools and a theme written for the original Syntax app.</p>
 
-> [!IMPORTANT]
-> **Retired.** The original app's extension system was not carried into the new Syntax, which has no extension system yet. Syntax's own courses are now `.syntax` files in [`courses/`](https://github.com/syntax-platform/syntax/tree/main/courses) of the Syntax repository. This repository will be archived and kept read-only for its history. Issues and pull requests go to [syntax-platform/syntax](https://github.com/syntax-platform/syntax).
+> [!NOTE]
+> **Waiting for the new extension system.** These packages were written for the original app's extension system. The new Syntax has no extension system yet; when it does, first-party extensions will live here again. Syntax's own courses are `.syntax` files in [`courses/`](https://github.com/syntax-platform/syntax/tree/main/courses) of the Syntax repository. Issues go to [syntax-platform/syntax](https://github.com/syntax-platform/syntax).
 
-## What It Was
+## What Is Here
 
 | Folder | What it holds |
 | :--- | :--- |
