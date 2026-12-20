@@ -16,15 +16,18 @@
   <a href="https://github.com/syntax-platform/syntax"><img alt="Source" src="https://img.shields.io/badge/Source-141414?style=for-the-badge&logo=github&logoColor=white" /></a>
 </p>
 
-<p align="center">First-party courses, tools and a theme written for the original Syntax app.</p>
+<p align="center">Syntax's own courses, and the first-party extensions written for the original app.</p>
+
+Syntax's own courses live here, in [`courses/`](courses): one `.syntax` file each, read by the Syntax course core. Syntax installs them from a commit it names, so a change here reaches learners when Syntax moves to it.
 
 > [!NOTE]
-> **Waiting for the new extension system.** These packages were written for the original app's extension system. The new Syntax has no extension system yet; when it does, first-party extensions will live here again. Syntax's own courses are `.syntax` files in [`courses/`](https://github.com/syntax-platform/syntax/tree/main/courses) of the Syntax repository. Issues go to [syntax-platform/syntax](https://github.com/syntax-platform/syntax).
+> **The older folders wait for the new extension system.** `extensions/`, `plugins/` and `fixtures/` were written for the original app's extension system. The new Syntax has none yet; when it does, first-party extensions will live here again. Issues go to [syntax-platform/syntax](https://github.com/syntax-platform/syntax).
 
 ## What Is Here
 
 | Folder | What it holds |
 | :--- | :--- |
+| [`courses/`](courses) | Syntax's own courses, and the starter courses in `courses/starters/`. |
 | [`extensions/`](extensions) | Packaged extensions with a `build.mjs` and built `releases/`: Analytic Geometry (MPM2D), Binary Basics, Formula Playbook, Quick Notes and the Warm Paper theme. |
 | [`plugins/`](plugins) | Older source for Analytic Geometry, Formula Playbook, Pen Studio, Thinking in Code and Video Walkthroughs (with a Manim pipeline). |
 | [`fixtures/`](fixtures) | Example packages used by the authoring tests. |
