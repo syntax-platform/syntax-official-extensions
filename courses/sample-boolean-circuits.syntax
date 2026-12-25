@@ -419,7 +419,7 @@
               {
                 "id": "yes-one",
                 "label": "Yes. One shut cable is enough.",
-                "hint": "Only if both cables are shut, it says. Count the cables that are."
+                "hint": "It says **both** cables. Count the ones that are shut."
               },
               {
                 "id": "no-left",
@@ -476,7 +476,7 @@
               {
                 "id": "no-wall",
                 "label": "No. The wall switch is off.",
-                "hint": "The wall switch is off, but the word is or. Is there another way to light it?"
+                "hint": "The wall switch is off, but the word is **or**. Is there another way to light it?"
               },
               {
                 "id": "yes-desk",
@@ -485,7 +485,7 @@
               {
                 "id": "no-both",
                 "label": "No. Both controls must be on.",
-                "hint": "That would be true if it said and. Read the word between the two controls."
+                "hint": "That would be true if it said **and**. Read the word between the two controls."
               },
               {
                 "id": "yes-off",
